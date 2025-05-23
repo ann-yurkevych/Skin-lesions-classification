@@ -1,4 +1,5 @@
 import numpy as np
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import StandardScaler
@@ -42,7 +43,7 @@ class LogisticClassifier:
         """
         if not self.trained:
             raise ValueError("Model must be trained before probability prediction.")
-        return self.model.predict_proba(X)[:, 1]
+        return self.model.predict_proba(X)
 
     def evaluate(self, X: np.ndarray, y_true: np.ndarray) -> dict:
         """
@@ -92,7 +93,7 @@ class RandomForestClassifierWrapper:
         """
         if not self.is_trained:
             raise RuntimeError("Model must be trained before probability prediction.")
-        return self.model.predict_proba(X)[:, 1]
+        return self.model.predict_proba(X)
 
     def get_model(self):
         return self.model
@@ -122,7 +123,8 @@ class FeatureBasedCancerClassifier:
 
     def _prepare_data(self):
         self.df['binary_label'] = self.df[self.diagnostic_col].apply(lambda d: 1 if d in self.cancer_labels else 0)
-        X = self.df[self.feature_cols].values
+        imputer = SimpleImputer(strategy='mean')
+        X = imputer.fit_transform(self.df[self.feature_cols])
         y = self.df['binary_label'].values
         X_scaled = self.scaler.fit_transform(X)
         self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
