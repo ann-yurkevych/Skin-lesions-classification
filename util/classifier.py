@@ -12,20 +12,20 @@ from util.classifier import FeatureBasedCancerClassifier
 from util.evaluation_classifier import ModelEvaluator
 
 
-class LogisticClassifier:
+class LogisticClassifier: 
     def __init__(self, threshold: float = 0.5):
         """
         Initialize the classifier with a decision threshold.
         """
-        self.model = LogisticRegression()
-        self.threshold = threshold
-        self.trained = False
+        self.model = LogisticRegression()  # scikit-learn's logistic regression
+        self.threshold = threshold   # custom threshold for classifying probabilities
+        self.trained = False # flag to check if model is trained
 
     def fit(self, X: np.ndarray, y: np.ndarray):
         """
         Train the logistic regression model.
         """
-        self.model.fit(X, y)
+        self.model.fit(X, y) # X - feature matrix, y - target vector: each element is label(cancer = 1, non-cancer = 0)
         self.trained = True
 
     def predict(self, X: np.ndarray) -> np.ndarray:
@@ -34,8 +34,8 @@ class LogisticClassifier:
         """
         if not self.trained:
             raise ValueError("Model must be trained before prediction.")
-        probas = self.model.predict_proba(X)[:, 1]
-        return (probas >= self.threshold).astype(int)
+        probas = self.model.predict_proba(X)[:, 1]  # probabilities for class 1
+        return (probas >= self.threshold).astype(int) # apply threshold
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         """
@@ -45,43 +45,48 @@ class LogisticClassifier:
             raise ValueError("Model must be trained before probability prediction.")
         return self.model.predict_proba(X)
 
-    def evaluate(self, X: np.ndarray, y_true: np.ndarray) -> dict:
-        """
-        Evaluate the model on a test set and return all key metrics.
-        """
-        y_pred = self.predict(X)
-        y_prob = self.predict_proba(X)
-        return {
-            "accuracy": accuracy_score(y_true, y_pred),
-            "precision": precision_score(y_true, y_pred),
-            "recall": recall_score(y_true, y_pred),
-            "f1_score": f1_score(y_true, y_pred),
-            "roc_auc": roc_auc_score(y_true, y_prob),
-            "conf_matrix": confusion_matrix(y_true, y_pred)
-        }
+def evaluate(self, X: np.ndarray, y_true: np.ndarray) -> dict:
+    """
+    Evaluate the model on a test set and return all key metrics.
+    """
+    y_pred = self.predict(X)             # Predict class labels (0 or 1)
+    y_prob = self.predict_proba(X)       # Predict probabilities for both classes
+
+    return {
+        "accuracy": accuracy_score(y_true, y_pred),       # Proportion of correct predictions
+        "precision": precision_score(y_true, y_pred),     # How many predicted cancers were truly cancer
+        "recall": recall_score(y_true, y_pred),           # How many actual cancers were detected
+        "f1_score": f1_score(y_true, y_pred),             # Harmonic mean of precision and recall
+        "roc_auc": roc_auc_score(y_true, y_prob),         # Area under ROC curve (ranking ability)
+        "conf_matrix": confusion_matrix(y_true, y_pred)   # Matrix: TP, FP, FN, TN
+    }
     
 class RandomForestClassifierWrapper:
     def __init__(self, n_estimators: int = 100, max_depth: int = None, random_state: int = 42):
         """
-        Initialize the random forest classifier with optional parameters.
+        Initializes a Random Forest classifier with optional parameters.
+        - n_estimators: number of decision trees in the forest
+        - max_depth: maximum depth of each tree (None = full depth)
+        - random_state: ensures repeatable results
         """
         self.model = RandomForestClassifier(
             n_estimators=n_estimators,
             max_depth=max_depth,
             random_state=random_state
         )
-        self.is_trained = False
+        self.is_trained = False  # Track whether model is trained
 
     def fit(self, X: np.ndarray, y: np.ndarray):
         """
-        Train the Random Forest model.
+        Trains the Random Forest on feature matrix X and labels y.
         """
         self.model.fit(X, y)
         self.is_trained = True
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         """
-        Predict class labels (0 or 1).
+        Predicts class labels using trained model.
+        Raises error if model isn't trained yet.
         """
         if not self.is_trained:
             raise RuntimeError("Model must be trained before prediction.")
@@ -89,14 +94,18 @@ class RandomForestClassifierWrapper:
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         """
-        Return probability estimates for the positive class.
+        Returns probabilities for both classes (columns 0 and 1).
         """
         if not self.is_trained:
             raise RuntimeError("Model must be trained before probability prediction.")
         return self.model.predict_proba(X)
 
     def get_model(self):
+        """
+        Returns the underlying scikit-learn model (for advanced use).
+        """
         return self.model
+
 
 class FeatureBasedCancerClassifier:
     def __init__(self, df, feature_cols, diagnostic_col='diagnostic', cancer_labels=None, test_size=0.2, random_state=42):
@@ -111,8 +120,8 @@ class FeatureBasedCancerClassifier:
         self.diagnostic_col = diagnostic_col
         self.test_size = test_size
         self.random_state = random_state
-        self.cancer_labels = cancer_labels if cancer_labels else ['MEL', 'BCC', 'SCC']
-        self.scaler = StandardScaler()
+        self.cancer_labels = cancer_labels if cancer_labels else ['MEL', 'BCC', 'SCC'] 
+        self.scaler = StandardScaler() # built-in function for scalling cancer_labels 
 
         self.X_train = None
         self.X_test = None
@@ -122,8 +131,8 @@ class FeatureBasedCancerClassifier:
         self._prepare_data()
 
     def _prepare_data(self):
-        self.df['binary_label'] = self.df[self.diagnostic_col].apply(lambda d: 1 if d in self.cancer_labels else 0)
-        imputer = SimpleImputer(strategy='mean')
+        self.df['binary_label'] = self.df[self.diagnostic_col].apply(lambda d: 1 if d in self.cancer_labels else 0) # labelling cancers as 1
+        imputer = SimpleImputer(strategy='mean') # if the column is empty -> replace with mean() value
         X = imputer.fit_transform(self.df[self.feature_cols])
         y = self.df['binary_label'].values
         X_scaled = self.scaler.fit_transform(X)
