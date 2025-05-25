@@ -6,11 +6,12 @@ import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from util.classifier import FeatureBasedCancerClassifier, LogisticClassifier, RandomForestClassifierWrapper
-
+from util.classifier import KNNClassifier
+from sklearn.metrics import roc_curve, auc
 """
 All this file should be transformed to  main class for result
 """
-df = pd.read_excel(r"C:\Users\Hanna's PC\OneDrive\Desktop\2025-FYP-groupC2\data_exploration\metadata_abc_extracted.xlsx")  # Make sure path is correct
+df = pd.read_excel("data_exploration/hairless.xlsx")  # Make sure path is correct
 baseline_features = ['compactness', 'Assymetry', 'Multicolor_rate', 'diagnostic']
 # extended_features = ['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network', 'Irregular_pigmentation', 'diagnostic']
 df = df[['compactness', 'Assymetry', 'Multicolor_rate', 'diagnostic']] # replace with baseline and extended 
@@ -20,7 +21,7 @@ df = df[['compactness', 'Assymetry', 'Multicolor_rate', 'diagnostic']] # replace
 feature_cols = ['compactness', 'Assymetry', 'Multicolor_rate']
 df = df[feature_cols + ['diagnostic']]
 
-clf = FeatureBasedCancerClassifier(df, feature_cols=feature_cols, diagnostic_col='diagnostic', cancer_labels=['MEL', 'BCC', 'SCC'])
+clf = FeatureBasedCancerClassifier(df, feature_cols=feature_cols, diagnostic_col='diagnostic', cancer_labels=['MEL', 'BCC', 'SCC'], test_size = 0)
 
 
 # Evaluate Logistic Regression
@@ -116,4 +117,80 @@ axs[1].set_xlabel('Predicted Label')
 axs[1].set_ylabel('True Label')
 
 plt.tight_layout()
+plt.show()
+
+# Step 1: Add this at the top with your other imports
+from util.classifier import KNNClassifier
+from sklearn.metrics import roc_curve, auc
+
+# Step 2: Right after Random Forest evaluation, insert this block
+
+# Evaluate KNN
+knn_results = clf.evaluate_model(KNNClassifier, model_name="KNN", n_neighbors=5)
+
+print("\nKNN confusion matrix:")
+print(knn_results['conf_matrix'])
+
+# Step 3: Append KNN to results dictionary
+results['KNN'] = knn_results
+
+# Step 4: Plot KNN ROC curve (add to your ROC plot section or separately)
+y_true = clf.y_test
+
+fpr_knn, tpr_knn, _ = roc_curve(y_true, knn_results['y_prob'])
+roc_auc_knn = auc(fpr_knn, tpr_knn)
+
+plt.figure(figsize=(8, 6))
+plt.plot(fpr_knn, tpr_knn, lw=2, label=f'KNN (AUC = {roc_auc_knn:.2f})')
+plt.plot([0, 1], [0, 1], linestyle='--', color='gray', label='Chance')
+plt.xlabel('False Positive Rate')
+plt.ylabel('True Positive Rate')
+plt.title('ROC Curve for KNN')
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# Step 5: Plot KNN confusion matrix heatmap
+sns.heatmap(knn_results['conf_matrix'], annot=True, fmt='d', cmap='Oranges')
+plt.title("KNN Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.tight_layout()
+plt.show()
+
+# Step 6: AUC vs k and Accuracy vs k tuning plot (can go at the end of your script)
+train_auc = []
+val_auc = []
+train_acc = []
+val_acc = []
+
+for k in range(1, 16):
+    knn = KNNClassifier(n_neighbors=k)
+    knn.fit(clf.X_train, clf.y_train)
+    train_pred = knn.predict(clf.X_train)
+    val_pred = knn.predict(clf.X_test)
+    train_auc.append(roc_auc_score(clf.y_train, train_pred))
+    val_auc.append(roc_auc_score(clf.y_test, val_pred))
+    train_acc.append(knn.model.score(clf.X_train, clf.y_train))
+    val_acc.append(knn.model.score(clf.X_test, clf.y_test))
+
+plt.figure(figsize=(10, 5))
+plt.plot(range(1, 16), train_auc, label='Train AUC')
+plt.plot(range(1, 16), val_auc, label='Test AUC')
+plt.xlabel("k")
+plt.ylabel("AUC")
+plt.title("AUC vs. Number of Neighbors")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+plt.figure(figsize=(10, 5))
+plt.plot(range(1, 16), train_acc, label='Train Accuracy')
+plt.plot(range(1, 16), val_acc, label='Test Accuracy')
+plt.xlabel("k")
+plt.ylabel("Accuracy")
+plt.title("Accuracy vs. Number of Neighbors")
+plt.legend()
+plt.grid(True)
 plt.show()

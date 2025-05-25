@@ -2,6 +2,7 @@ import numpy as np
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
@@ -109,7 +110,44 @@ class RandomForestClassifierWrapper:
         """
         return self.model
 
+class KNNClassifier:
+    def __init__(self, n_neighbors: int = 5):
+        """
+        Initialize the K-Nearest Neighbors classifier.
+        - n_neighbors: Number of neighbors to use for classification.
+        """
+        self.model = KNeighborsClassifier(n_neighbors=n_neighbors)
+        self.trained = False
 
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        """
+        Train the KNN classifier with feature matrix X and labels y.
+        """
+        self.model.fit(X, y)
+        self.trained = True
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """
+        Predict class labels for input data X.
+        """
+        if not self.trained:
+            raise ValueError("Model must be trained before prediction.")
+        return self.model.predict(X)
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """
+        Predict class probabilities for input data X.
+        """
+        if not self.trained:
+            raise ValueError("Model must be trained before probability prediction.")
+        return self.model.predict_proba(X)
+
+    def get_model(self):
+        """
+        Return the underlying scikit-learn model.
+        """
+        return self.model
+    
 class FeatureBasedCancerClassifier:
     def __init__(self, df, feature_cols, diagnostic_col='diagnostic', cancer_labels=None, test_size=0.2, random_state=42):
         """
@@ -126,10 +164,10 @@ class FeatureBasedCancerClassifier:
         self.cancer_labels = cancer_labels if cancer_labels else ['MEL', 'BCC', 'SCC'] 
         self.scaler = StandardScaler() # built-in function for scalling cancer_labels 
 
-        self.X_train = None
-        self.X_test = None
-        self.y_train = None
-        self.y_test = None
+        # self.X_train = None
+        # self.X_test = None
+        # self.y_train = None
+        # self.y_test = None
 
         self._prepare_data()
 
@@ -139,9 +177,14 @@ class FeatureBasedCancerClassifier:
         X = imputer.fit_transform(self.df[self.feature_cols])
         y = self.df['binary_label'].values
         X_scaled = self.scaler.fit_transform(X)
-        self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
-            X_scaled, y, test_size=self.test_size, stratify=y, random_state=self.random_state
-        )
+
+        if self.test_size == 0:
+            self.X_train = self.X_test = X_scaled
+            self.y_train = self.y_test = y
+        else:
+            self.X_train, self.X_test, self.y_train, self.y_test = train_test_split(
+                X_scaled, y, test_size=self.test_size, stratify=y, random_state=self.random_state
+            )
 
     def evaluate_model(self, model_class, model_name="Model", **kwargs):
         """
@@ -160,63 +203,3 @@ class FeatureBasedCancerClassifier:
             print(f"{k}: {v}")
         return results
 
-import numpy as np
-from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score,
-    f1_score, roc_auc_score, confusion_matrix,
-    matthews_corrcoef, balanced_accuracy_score, log_loss, brier_score_loss
-)
-
-class ModelEvaluator:
-    def __init__(self, model, threshold: float = 0.5):
-        self.model = model
-        self.threshold = threshold
-
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        if hasattr(self.model, "predict_proba"):
-            probs = self.model.predict_proba(X)[:, 1]
-            return (probs >= self.threshold).astype(int)
-        else:
-            return self.model.predict(X)
-
-    def predict_proba(self, X: np.ndarray) -> np.ndarray:
-        if hasattr(self.model, "predict_proba"):
-            return self.model.predict_proba(X)[:, 1]
-        else:
-            raise AttributeError("Model does not support probability prediction.")
-
-    def evaluate(self, X: np.ndarray, y_true: np.ndarray) -> dict:
-        y_pred = self.predict(X)
-        if hasattr(self.model, "predict_proba"):
-            y_prob = self.predict_proba(X)
-        else:
-            y_prob = None
-
-        cm = confusion_matrix(y_true, y_pred)
-        TP = cm[1, 1]
-        TN = cm[0, 0]
-        FP = cm[0, 1]
-        FN = cm[1, 0]
-
-        specificity = TN / (TN + FP) if (TN + FP) > 0 else 0
-
-        results = {
-            "accuracy": accuracy_score(y_true, y_pred),
-            "balanced_accuracy": balanced_accuracy_score(y_true, y_pred),
-            "precision": precision_score(y_true, y_pred),
-            "recall": recall_score(y_true, y_pred),
-            "f1_score": f1_score(y_true, y_pred),
-            "roc_auc": roc_auc_score(y_true, y_prob) if y_prob is not None else None,
-            "mcc": matthews_corrcoef(y_true, y_pred),
-            "specificity": specificity,
-            "conf_matrix": cm
-        }
-
-        if y_prob is not None:
-            results["log_loss"] = log_loss(y_true, y_prob)
-            results["brier_score"] = brier_score_loss(y_true, y_prob)
-        else:
-            results["log_loss"] = None
-            results["brier_score"] = None
-
-        return results
