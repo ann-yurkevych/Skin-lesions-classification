@@ -1,12 +1,25 @@
 import pandas as pd
-from util.classifier import FeatureBasedCancerClassifier, LogisticClassifier, RandomForestClassifierWrapper
-from util.evaluation_classifier import ModelEvaluator
+import matplotlib.pyplot as plt
+import seaborn as sns
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-df = pd.read_excel("allfeatures2.xlsx")  # Make sure path is correct
-df = df[['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network', 'Irregular_pigmentation', 'diagnostic']]
+from util.classifier import FeatureBasedCancerClassifier, LogisticClassifier, RandomForestClassifierWrapper
+
+"""
+All this file should be transformed to  main class for result
+"""
+df = pd.read_excel(r"C:\Users\Hanna's PC\OneDrive\Desktop\2025-FYP-groupC2\data_exploration\metadata_abc_extracted.xlsx")  # Make sure path is correct
+baseline_features = ['compactness', 'Assymetry', 'Multicolor_rate', 'diagnostic']
+# extended_features = ['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network', 'Irregular_pigmentation', 'diagnostic']
+df = df[['compactness', 'Assymetry', 'Multicolor_rate', 'diagnostic']] # replace with baseline and extended 
 
 # Define your features and create the classifier
-feature_cols = ['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network', 'Irregular_pigmentation']
+
+feature_cols = ['compactness', 'Assymetry', 'Multicolor_rate']
+df = df[feature_cols + ['diagnostic']]
+
 clf = FeatureBasedCancerClassifier(df, feature_cols=feature_cols, diagnostic_col='diagnostic', cancer_labels=['MEL', 'BCC', 'SCC'])
 
 
@@ -55,9 +68,7 @@ Random Forest confusion matrix:
 [[126 116]
  [ 99 119]]
     """
-    
-    
-import matplotlib.pyplot as plt
+
 results = {
     'Logistic Regression': log_results,
     'Random Forest': rf_results
@@ -85,8 +96,6 @@ plt.grid(True, axis='y', linestyle='--', alpha=0.6)
 plt.tight_layout()
 plt.show()
 
-
-import seaborn as sns
 
 cm_log = log_results['conf_matrix']
 cm_rf = rf_results['conf_matrix']
