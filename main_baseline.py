@@ -1,7 +1,7 @@
 from util.img_util import ImageDataLoader
 from util.classifier import LogisticClassifier
 from util.inpaint_util import removeHair
-from util.inpaint_util import resize_images
+from util.resize_images import ImageResizer
 #some more imports probably i just don't know how they work yet?
 
 #insert your input folder
