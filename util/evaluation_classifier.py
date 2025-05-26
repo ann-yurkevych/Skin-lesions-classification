@@ -39,6 +39,8 @@ class ModelEvaluator:
         specificity = TN / (TN + FP) if (TN + FP) > 0 else 0
 
         results = {
+            "y_pred": y_pred,        
+            "y_prob": y_prob,
             "accuracy": accuracy_score(y_true, y_pred),
             "balanced_accuracy": balanced_accuracy_score(y_true, y_pred),
             "precision": precision_score(y_true, y_pred),
