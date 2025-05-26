@@ -1,7 +1,12 @@
+import cv2
+import numpy as np
+from skimage.filters import threshold_otsu
+from skimage.measure import label, regionprops
+
 def measure_irregular_pigmentation(img_id): 
 
     # Convert to grayscale
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    gray = cv2.cvtColor(img_id, cv2.COLOR_BGR2GRAY)
     
     # Binarize using Otsu's method
     threshold = threshold_otsu(gray)

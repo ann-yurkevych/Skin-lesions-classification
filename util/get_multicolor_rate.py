@@ -1,3 +1,6 @@
+import numpy as np
+from sklearn.cluster import KMeans
+from skimage.transform import resize
 def get_multicolor_rate(image, n=3):
 
     im = image / 255.0 if image.max() > 1 else image

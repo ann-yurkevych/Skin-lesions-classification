@@ -84,7 +84,8 @@ def find_midpoint_v4(mask):
 ###########################
 
 def mean_asymmetry(image, rotations = 30):
-   
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    mask = gray > 0
     asymmetry_scores = rotation_asymmetry(mask, rotations)
     mean_score = sum(asymmetry_scores.values()) / len(asymmetry_scores)
 

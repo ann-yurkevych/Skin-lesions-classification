@@ -1,6 +1,8 @@
+import cv2 
+import numpy as np
 def measure_pigment_network(img_id):
     
-    lab_image = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+    lab_image = cv2.cvtColor(img_id, cv2.COLOR_BGR2LAB)
     l_channel, a, b = cv2.split(lab_image)
 
     enhanced_l_channel = cv2.equalizeHist(l_channel)

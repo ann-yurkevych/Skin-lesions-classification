@@ -3,11 +3,12 @@ from util.classifier import LogisticClassifier
 from util.resize_images import ImageResizer
 from util.inpaint_util import HAIR
 import pandas as pd
+import numpy as np
 from PIL import Image
 from util.get_compactness import get_compactness
 from util.get_multicolor_rate import get_multicolor_rate
 from util.mean_assimetry import mean_asymmetry
-#some more imports probably i just don't know how they work yet?
+
 
 #insert your input folder
 input_folder=r"D:\egyetem\projects_in_ds\2025-FYP-groupX-ray-Tetra\testdata"
