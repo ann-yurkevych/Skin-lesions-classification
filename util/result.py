@@ -28,8 +28,6 @@ feature_cols = ['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network'
 clf = FeatureBasedCancerClassifier(
     df,
     feature_cols=['compactness', 'Assymetry', 'Multicolor_rate'],
-    use_polynomial=True,
-    degree=2
 )
 
 # ===============================
