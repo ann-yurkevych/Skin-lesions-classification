@@ -49,22 +49,22 @@ class LogisticClassifier:
             raise ValueError("Model must be trained before probability prediction.")
         return self.model.predict_proba(X)
 
-def evaluate(self, X: np.ndarray, y_true: np.ndarray) -> dict:
-    """
-    Evaluate the model on a test set and return all key metrics.
-    """
-    y_pred = self.predict(X)             # Predict class labels (0 or 1)
-    y_prob = self.predict_proba(X)       # Predict probabilities for both classes
+    def evaluate(self, X: np.ndarray, y_true: np.ndarray) -> dict:
+        """
+        Evaluate the model on a test set and return all key metrics.
+        """
+        y_pred = self.predict(X)             # Predict class labels (0 or 1)
+        y_prob = self.predict_proba(X)       # Predict probabilities for both classes
 
-    return {
-        "accuracy": accuracy_score(y_true, y_pred),       # Proportion of correct predictions
-        "precision": precision_score(y_true, y_pred),     # How many predicted cancers were truly cancer
-        "recall": recall_score(y_true, y_pred),           # How many actual cancers were detected
-        "f1_score": f1_score(y_true, y_pred),             # Harmonic mean of precision and recall
-        "roc_auc": roc_auc_score(y_true, y_prob),         # Area under ROC curve (ranking ability)
-        "conf_matrix": confusion_matrix(y_true, y_pred)   # Matrix: TP, FP, FN, TN
-    }
-    
+        return {
+            "accuracy": accuracy_score(y_true, y_pred),       # Proportion of correct predictions
+            "precision": precision_score(y_true, y_pred),     # How many predicted cancers were truly cancer
+            "recall": recall_score(y_true, y_pred),           # How many actual cancers were detected
+            "f1_score": f1_score(y_true, y_pred),             # Harmonic mean of precision and recall
+            "roc_auc": roc_auc_score(y_true, y_prob),         # Area under ROC curve (ranking ability)
+            "conf_matrix": confusion_matrix(y_true, y_pred)   # Matrix: TP, FP, FN, TN
+        }
+
 class RandomForestClassifierWrapper:
     def __init__(self, n_estimators: int = 100, max_depth: int = None, random_state: int = 42):
         """
@@ -109,7 +109,7 @@ class RandomForestClassifierWrapper:
         Returns the underlying scikit-learn model (for advanced use).
         """
         return self.model
-
+    
 class KNNClassifier:
     def __init__(self, n_neighbors: int = 5):
         """
@@ -200,6 +200,7 @@ class FeatureBasedCancerClassifier:
 
         print(f"\n{model_name} Metrics:")
         for k, v in results.items():
-            print(f"{k}: {v}")
-        return results
+            if k not in ("y_pred", "y_prob"):
+                print(f"{k}: {v}")
 
+        return results
