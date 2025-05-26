@@ -59,10 +59,10 @@ def saveImageFile(img_rgb, file_path):
         return False
 
 class ImageDataLoader:
-    def __init__(self, image_paths, directory, transform=None):
+    def __init__(self, directory, transform=None):
         self.directory = directory
         self.transform = transform # this could be for data augmentation, resizing, or normalizing the image before using it in a machine learning model
-        self.image_paths = image_paths
+        self.image_paths = [f for f in os.listdir(directory) if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
         self.file_dict = {}
 
         for file in os.listdir(directory): # this function returns a list of all files and directories in the specified directory
