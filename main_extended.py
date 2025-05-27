@@ -20,8 +20,8 @@ from util.measure_irregular_pigmentation import measure_irregular_pigmentation
 # =======================================
 # 2. Here is our configurations, these we will use for our testing and or our training
 # =======================================
-TRAIN_MODE = True # Set to False for inference(test)
-FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Measure_pigment_network','Measure_irregular_pigmentation']
+TRAIN_MODE = False # Set to False for inference(test)
+FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Pigment_network','Irregular_pigmentation']
 MODEL_PATH = "trained_model_extended.pkl"
 SCALER_PATH = "trained_scaler_extended.pkl"
 INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
@@ -54,8 +54,8 @@ def extract_features_from_folder(folder_path):
                 "Compactness": compact,
                 "Mean_Assymetry": assymetry,
                 "Multicolor_rate": multicolor,
-                "Measure_pigment_network": pigment_net,
-                "Measure_irregular_pigmentation": irregular_pig
+                "Pigment_network": pigment_net,
+                "Irregular_pigmentation": irregular_pig
             })
         except Exception as e:
             print(f"Error processing {filename}: {e}")
