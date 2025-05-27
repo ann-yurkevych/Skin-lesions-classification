@@ -1,178 +1,98 @@
+# =======================================
+# 1. Imports
+# =======================================
+import pandas as pd
+import joblib
+import os
+from PIL import Image
 from util.img_util import ImageDataLoader
-from util.classifier import LogisticClassifier, RandomForestClassifierWrapper, KNNClassifier, FeatureBasedCancerClassifier
+from util.classifier import FeatureBasedCancerClassifier, LogisticClassifier
 from util.resize_images import ImageResizer
 from util.inpaint_util import HAIR
-import pandas as pd
-import numpy as np
-import sys, os
-from PIL import Image
 from util.get_compactness import get_compactness
 from util.get_multicolor_rate import get_multicolor_rate
 from util.mean_assimetry import mean_asymmetry
-import matplotlib.pyplot as plt
-import seaborn as sns
-from sklearn.metrics import roc_curve, auc, roc_auc_score
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# =======================================
+# 2. Here is our configurations, these we will use for our testing and or our training
+# =======================================
+TRAIN_MODE = False # Set to False for inference(test)
+FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate']
+MODEL_PATH = "trained_model.pkl"
+SCALER_PATH = "trained_scaler.pkl"
+INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
+FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_baseline.csv"
+METADATA_PATH = os.path.join(os.path.dirname(__file__), 'data_exploration', 'metadata_abc_extracted.xlsx')
 
+# =======================================
+# 3. Feature Extraction from the unknowen data set, this will run our resizing, then hair extracting, then compactness, then mean asymmetry at last multicolor rate.
+#This information we will make into a data frame that we use to test the unknowen dataset.
+# =======================================
+def extract_features_from_folder(folder_path):
+    loader = ImageDataLoader(folder_path)
+    resizer = ImageResizer(target_size=(224, 224))
+    results = []
 
-#insert your input folder
-input_folder=r"D:\egyetem\projects_in_ds\2025-FYP-groupX-ray-Tetra\testdata"
+    for filename, rgb_img, _ in loader:
+        try:
+            rgb_img_pil = Image.fromarray(rgb_img)
+            resized = resizer.resize_png(rgb_img_pil)
+            hairless = HAIR.hair_extraction(resized)
 
-loader = ImageDataLoader(input_folder)
-resizer = ImageResizer(target_size=(224, 224))  
-results=[]
+            compact = get_compactness(hairless)
+            assymetry = mean_asymmetry(hairless)
+            multicolor = get_multicolor_rate(hairless)
 
-for filename, rgb_img, _ in loader:
-    try:
-        rgb_img_pil = Image.fromarray(rgb_img)   
-        resized = resizer.resize_png(rgb_img_pil)      
-        hairless=HAIR.hair_extraction(resized)
-    
-        compact=get_compactness(hairless)
-        assymetry=mean_asymmetry(hairless)
-        print('yippe?')
-        multicolor=get_multicolor_rate(hairless)
-        
-        results.append({
-            "IMG_ID" : filename,
-            "Compactness" :compact,
-            "Mean_Assymetry" : assymetry,
-            "Multicolor_rate" : multicolor
-        })
-    except Exception as e:
-        print(f"Error processing {filename}: {e}")
+            results.append({
+                "IMG_ID": filename,
+                "Compactness": compact,
+                "Mean_Assymetry": assymetry,
+                "Multicolor_rate": multicolor
+            })
+        except Exception as e:
+            print(f"Error processing {filename}: {e}")
 
-df=pd.DataFrame(results)
+    return pd.DataFrame(results)
 
-#==========================================
+# =======================================
+# 4. Here is our two modes, training and testing. When training we have our baseline csv which is already made, so we can simply train our model to to recognize malignancy.
+#Then when we test we take the input_folder aka the unknown data set and we create a csv much like the one for training. Then we will predict the if the lesion is malignant or benign.
+#This prediction is of course based on the previous training we have done.
+# =======================================
+if TRAIN_MODE:
+    print("Training mode")
 
-# Load and filter features
-baseline_features = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Diagnostic']
-df = df[baseline_features]
+    # Use your precomputed feature dataframe (which includes 'diagnostic')
+    train_df = pd.read_csv(FEATURE_DF_PATH)
 
-# Feature selection
-feature_cols = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Diagnostic']
-clf = FeatureBasedCancerClassifier(
-    df,
-    feature_cols=['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Diagnostic'],
-)
+    clf = FeatureBasedCancerClassifier(
+        df=train_df,
+        feature_cols=FEATURE_COLS,
+        diagnostic_col='diagnostic'
+    )
 
-# ===============================
-# 2. Model Evaluation
-# ===============================
-log_results = clf.evaluate_model(LogisticClassifier, model_name="Logistic Regression", threshold=0.5)
-rf_results = clf.evaluate_model(RandomForestClassifierWrapper, model_name="Random Forest", n_estimators=100, max_depth=None)
-knn_results = clf.evaluate_model(KNNClassifier, model_name="KNN", n_neighbors=5)
+    model = LogisticClassifier()
+    model.fit(clf.X_train, clf.y_train)
 
-# ===============================
-# 3. Metric Comparison Plot
-# ===============================
-results = {
-    'Logistic Regression': log_results,
-    'Random Forest': rf_results,
-    'KNN': knn_results
-}
+    # Save model and scaler
+    joblib.dump(model, MODEL_PATH)
+    joblib.dump(clf.scaler, SCALER_PATH)
+    print("Model and scaler saved.")
 
-metrics_to_plot = ['accuracy', 'precision', 'recall', 'f1_score', 'roc_auc']
-model_names = list(results.keys())
-metric_data = {metric: [results[model][metric] for model in model_names] for metric in metrics_to_plot}
+else:
+    print("Inference mode")
 
-x = range(len(model_names))
-width = 0.15
-plt.figure(figsize=(10, 6))
+    # Load trained model and scaler
+    model = joblib.load(MODEL_PATH)
+    scaler = joblib.load(SCALER_PATH)
 
-for i, metric in enumerate(metrics_to_plot):
-    plt.bar([p + (i - 2)*width for p in x], metric_data[metric], width, label=metric)
+    # Extract features from new input folder
+    df = extract_features_from_folder(INPUT_FOLDER)
+    test_features = df[FEATURE_COLS]
+    test_features_scaled = scaler.transform(test_features)
 
-plt.xticks(x, model_names)
-plt.ylabel("Score")
-plt.title("Model Performance Metrics")
-plt.ylim(0, 1)
-plt.legend()
-plt.grid(True, axis='y', linestyle='--', alpha=0.6)
-plt.tight_layout()
-plt.show()
-
-# ===============================
-# 4. Confusion Matrix Heatmaps
-# ===============================
-fig, axs = plt.subplots(1, 3, figsize=(18, 5))
-
-sns.heatmap(log_results['conf_matrix'], annot=True, fmt='d', cmap='Blues', ax=axs[0])
-axs[0].set_title('Logistic Regression')
-axs[0].set_xlabel('Predicted')
-axs[0].set_ylabel('Actual')
-
-sns.heatmap(rf_results['conf_matrix'], annot=True, fmt='d', cmap='Greens', ax=axs[1])
-axs[1].set_title('Random Forest')
-axs[1].set_xlabel('Predicted')
-axs[1].set_ylabel('Actual')
-
-sns.heatmap(knn_results['conf_matrix'], annot=True, fmt='d', cmap='Oranges', ax=axs[2])
-axs[2].set_title('KNN')
-axs[2].set_xlabel('Predicted')
-axs[2].set_ylabel('Actual')
-
-plt.tight_layout()
-plt.show()
-
-# ===============================
-# 5. ROC Curve for KNN
-# ===============================
-y_true = clf.y_test
-fpr_knn, tpr_knn, _ = roc_curve(y_true, knn_results['y_prob'])
-roc_auc_knn = auc(fpr_knn, tpr_knn)
-
-plt.figure(figsize=(8, 6))
-plt.plot(fpr_knn, tpr_knn, lw=2, label=f'KNN (AUC = {roc_auc_knn:.2f})')
-plt.plot([0, 1], [0, 1], linestyle='--', color='gray', label='Chance')
-plt.xlabel('False Positive Rate')
-plt.ylabel('True Positive Rate')
-plt.title('ROC Curve for KNN')
-plt.legend()
-plt.grid(True)
-plt.tight_layout()
-plt.show()
-
-# ===============================
-# 6. KNN Tuning: AUC vs. k
-# ===============================
-train_auc, val_auc = [], []
-train_acc, val_acc = [], []
-
-for k in range(1, 16):
-    knn = KNNClassifier(n_neighbors=k)
-    knn.fit(clf.X_train, clf.y_train)
-    train_pred = knn.predict(clf.X_train)
-    val_pred = knn.predict(clf.X_test)
-    train_auc.append(roc_auc_score(clf.y_train, train_pred))
-    val_auc.append(roc_auc_score(clf.y_test, val_pred))
-    train_acc.append(knn.model.score(clf.X_train, clf.y_train))
-    val_acc.append(knn.model.score(clf.X_test, clf.y_test))
-
-plt.figure(figsize=(10, 5))
-plt.plot(range(1, 16), train_auc, label='Train AUC')
-plt.plot(range(1, 16), val_auc, label='Test AUC')
-plt.xlabel("k")
-plt.ylabel("AUC")
-plt.title("AUC vs. Number of Neighbors")
-plt.legend()
-plt.grid(True)
-plt.show()
-
-# ===============================
-# 7. KNN Tuning: Accuracy vs. k
-# ===============================
-plt.figure(figsize=(10, 5))
-plt.plot(range(1, 16), train_acc, label='Train Accuracy')
-plt.plot(range(1, 16), val_acc, label='Test Accuracy')
-plt.xlabel("k")
-plt.ylabel("Accuracy")
-plt.title("Accuracy vs. Number of Neighbors")
-plt.legend()
-plt.grid(True)
-plt.show()
-
-
-      
+    # Predict
+    y_pred = model.predict(test_features_scaled)
+    df['Prediction'] = y_pred
+    df.to_csv("inference_output.csv", index=False)
+    print("Predictions saved to inference_output.csv")
