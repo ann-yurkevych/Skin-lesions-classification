@@ -8,7 +8,7 @@ class HAIR:
         self.input=input_folder
 
     @staticmethod
-    def removeHair(img_org, kernel_size=25, threshold=10, radius=4):
+    def removeHair(img_org, kernel_size=5, threshold=10, radius=4):
         # Convert input (PIL or numpy) to numpy RGB if needed
         img_rgb = np.array(img_org) if not isinstance(img_org, np.ndarray) else img_org
         
