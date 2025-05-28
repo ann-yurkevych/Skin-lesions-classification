@@ -21,7 +21,7 @@ FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate']
 MODEL_PATH = "trained_model.pkl"
 SCALER_PATH = "trained_scaler.pkl"
 INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
-FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_baseline.csv"
+FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_baseline_new.csv"
 
 # =======================================
 # 3. Feature Extraction from the unknowen data set, this will run our resizing, then hair extracting, then compactness, then mean asymmetry at last multicolor rate.

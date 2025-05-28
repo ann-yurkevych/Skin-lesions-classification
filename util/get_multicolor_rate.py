@@ -1,48 +1,30 @@
 import numpy as np
-from sklearn.cluster import KMeans
-from skimage.transform import resize
-def get_multicolor_rate(image, n=3):
+import cv2
+from scipy.stats import entropy
 
-    im = image / 255.0 if image.max() > 1 else image
+def get_multicolor_rate(image):
+    # Convert to Lab
+    lab = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2LAB)
+    a = lab[:, :, 1]
+    b = lab[:, :, 2]
 
-    gray = np.mean(im, axis=2)
-    mask = gray > 0.05
+    # Focus on lesion: Mask low-lightness (L channel)
+    l_channel = lab[:, :, 0]
+    lesion_mask = l_channel < 200  # heuristic
 
-    # Resize both image and mask to the same smaller shape for speed
-    target_shape = (im.shape[0] // 16, im.shape[1] // 16)
-    im_small = resize(im, target_shape, anti_aliasing=True)
-    mask_small = resize(mask.astype(float), target_shape, anti_aliasing=False) >= 0.5
+    # Apply mask
+    a_values = a[lesion_mask].flatten()
+    b_values = b[lesion_mask].flatten()
 
-    # Apply mask to image pixels (vectorized)
-    masked_pixels = im_small[mask_small]  # shape (N, 3)
+    if len(a_values) < 10 or len(b_values) < 10:
+        return 0.0  # avoid instability
 
-    if masked_pixels.size == 0:
-        return None
+    # Histograms with more bins
+    hist_a, _ = np.histogram(a_values, bins=32, range=(0, 255), density=True)
+    hist_b, _ = np.histogram(b_values, bins=32, range=(0, 255), density=True)
 
-    # Scale to 0-255 for clustering
-    col_list = masked_pixels * 255
+    # Entropy as diversity score
+    entropy_a = entropy(hist_a + 1e-10)
+    entropy_b = entropy(hist_b + 1e-10)
 
-    # KMeans clustering
-    cluster = KMeans(n_clusters=n, n_init=10).fit(col_list)
-
-    # Compute common colors over threshold
-    com_col_list = get_com_col(cluster, cluster.cluster_centers_)
-
-    if len(com_col_list) <= 1:
-        return None
-
-    # Compute distances between consecutive colors
-    dist_list = np.linalg.norm(np.diff(com_col_list, axis=0), axis=1)
-
-    return np.max(dist_list)
-
-def get_com_col(cluster, centroids, threshold=0.08):
-    # Histogram of labels
-    labels = np.unique(cluster.labels_)
-    hist, _ = np.histogram(cluster.labels_, bins=np.append(labels, labels[-1]+1))
-    hist = hist.astype(float) / hist.sum()
-
-    # Filter colors with histogram fraction > threshold
-    filtered_colors = [centroids[i] for i, freq in enumerate(hist) if freq > threshold]
-
-    return filtered_colors
+    return (entropy_a + entropy_b) / 2

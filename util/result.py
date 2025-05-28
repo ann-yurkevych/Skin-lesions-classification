@@ -18,16 +18,23 @@ from util.classifier import (
 )
 
 # Load and filter features
-df = pd.read_excel("data_exploration/sizeframe.xlsx")
-baseline_features = ['compactness', 'Assymetry', 'Multicolor_rate', 'diagnostic']
-extended_features = ['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network','Irregular_pigmentation', 'diagnostic']
+df = pd.read_csv(r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_extended_new.csv")
+baseline_features = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate', 'diagnostic']
+extended_features = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate', 'Pigment_network','Irregular_pigmentation', 'diagnostic']
 df = df[extended_features]
+#df=df[baseline_features]
+
+print(df['diagnostic'].value_counts())
+
 
 # Feature selection
-feature_cols = ['compactness', 'Assymetry', 'Multicolor_rate', 'Pigment_network','Irregular_pigmentation']
+feature_cols = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate', 'Pigment_network','Irregular_pigmentation']
+#feature_cols = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate']
+
 clf = FeatureBasedCancerClassifier(
     df,
-    feature_cols=['compactness', 'Assymetry', 'Multicolor_rate'],
+    feature_cols=feature_cols,
+    diagnostic_col='diagnostic'
 )
 
 # ===============================

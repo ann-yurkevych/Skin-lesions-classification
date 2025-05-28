@@ -25,7 +25,7 @@ FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Pigment_netw
 MODEL_PATH = "trained_model_extended.pkl"
 SCALER_PATH = "trained_scaler_extended.pkl"
 INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
-FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_extended.csv"
+FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_extended_new.csv"
 
 # =======================================
 # 3. Feature Extraction from the unknowen data set, this will run our resizing, then hair extracting, then compactness, then mean asymmetry at last multicolor rate.
@@ -102,5 +102,5 @@ else:
     # Predict
     y_pred = model.predict(test_features_scaled)
     df['Prediction'] = y_pred
-    df.to_csv("inference_output.csv", index=False)
+    df.to_csv("inference_output_extended.csv", index=False)
     print("Predictions saved to inference_output.csv")
