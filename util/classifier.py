@@ -22,7 +22,8 @@ class LogisticClassifier:
         """
         Initialize the classifier with a decision threshold.
         """
-        self.model = LogisticRegression(C=C)  # scikit-learn's logistic regression
+        self.model = LogisticRegression(C=C, class_weight='balanced')
+  # scikit-learn's logistic regression
         self.threshold = threshold   # custom threshold for classifying probabilities
         self.trained = False # flag to check if model is trained
 
@@ -77,7 +78,8 @@ class RandomForestClassifierWrapper:
         self.model = RandomForestClassifier(
             n_estimators=n_estimators,
             max_depth=max_depth,
-            random_state=random_state
+            random_state=random_state,
+            class_weight='balanced'
         )
         self.is_trained = False  # Track whether model is trained
 
