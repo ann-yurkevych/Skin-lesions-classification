@@ -16,9 +16,6 @@ pip install -r requirements.txt
 
 ### How to Run the Project
 
-Make this super clear. Since they’ll be running on their own image folders, highlight the inference mode.
-
-markdown
 ## Run in Inference Mode (predict on new images)
 
 1. Make sure the trained model and scaler are in the `Trained/` folder:
@@ -42,6 +39,7 @@ Group name: `2025-FYP-groupX-ray-Tetra`
 - Nina Osifová ([@emilsorensen](https://github.itu.dk/nios)) 
 - Malene Kirkebjerg ([@linhtran99](https://github.itu.dk/mcki))
 - Hanna Yurkevych ([@hanna-yurkevych](https://github.com/ann-yurkevych))  
+
 ## Repository Structure
 
 Below is the required file hierarchy for this project:
