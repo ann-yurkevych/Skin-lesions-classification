@@ -14,6 +14,7 @@ To set up the environment:
 ```bash
 pip install -r requirements.txt
 
+```markdown
 ### How to Run the Project
 
 ## Run in Inference Mode (predict on new images)
@@ -34,11 +35,11 @@ INPUT_FOLDER = "path_to_your_image_folder"
 
 Group name: `2025-FYP-groupX-ray-Tetra`  
 
-- Ana-Maria Deak ([@linhtran99](https://github.itu.dk/anmd))
-- Angela Gal ([@linhtran99](https://github.itu.dk/angg)) 
-- Nina Osifová ([@emilsorensen](https://github.itu.dk/nios)) 
-- Malene Kirkebjerg ([@linhtran99](https://github.itu.dk/mcki))
-- Hanna Yurkevych ([@hanna-yurkevych](https://github.com/ann-yurkevych))  
+- Ana-Maria Deak (https://github.itu.dk/anmd)
+- Angela Gal (https://github.itu.dk/angg)
+- Nina Osifová (https://github.itu.dk/nios)
+- Malene Kirkebjerg (https://github.itu.dk/mcki)
+- Hanna Yurkevych (https://github.com/ann-yurkevych)
 
 ## Repository Structure
 
