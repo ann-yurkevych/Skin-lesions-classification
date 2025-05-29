@@ -15,9 +15,9 @@ To set up the environment:
 pip install -r requirements.txt
 
 ```markdown
-### How to Run the Project
+## How to Run the Project
 
-## Run in Inference Mode (predict on new images)
+### Run in Inference Mode (predict on new images)
 
 1. Make sure the trained model and scaler are in the `Trained/` folder:
    - `trained_model_baseline.pkl`
@@ -31,7 +31,7 @@ python
 TRAIN_MODE = False
 INPUT_FOLDER = "path_to_your_image_folder"
 
-## Authors
+### Authors
 
 Group name: `2025-FYP-groupX-ray-Tetra`  
 
@@ -41,7 +41,7 @@ Group name: `2025-FYP-groupX-ray-Tetra`
 - Malene Kirkebjerg (https://github.itu.dk/mcki)
 - Hanna Yurkevych (https://github.com/ann-yurkevych)
 
-## Repository Structure
+### Repository Structure
 
 Below is the required file hierarchy for this project:
 
