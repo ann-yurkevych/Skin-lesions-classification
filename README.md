@@ -14,7 +14,6 @@ To set up the environment:
 ```bash
 pip install -r requirements.txt
 
-```text
 
 ## How to Run the Project
 
