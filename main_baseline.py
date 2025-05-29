@@ -16,12 +16,12 @@ from util.mean_assimetry import mean_asymmetry
 # =======================================
 # 2. Here is our configurations, these we will use for our testing and or our training
 # =======================================
-TRAIN_MODE = True # Set to False for inference(test)
+TRAIN_MODE = False # Set to False for inference(test)
 FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate']
 MODEL_PATH = "Trained/trained_model_baseline.pkl"
 SCALER_PATH = "Trained/trained_scaler_baseline.pkl"
-INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
-FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_baseline_final.csv"
+INPUT_FOLDER = "" #Input the path to your dataset folder including your png img
+FEATURE_DF_PATH ="" #Input the path to the result_baseline_final.csv
 
 # =======================================
 # 3. Feature Extraction from the unknowen data set, this will run our resizing, then hair extracting, then compactness, then mean asymmetry at last multicolor rate.
