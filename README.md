@@ -14,6 +14,7 @@ To set up the environment:
 ```bash
 pip install -r requirements.txt
 
+```bash
 ## How to Run the Project
 
 ### Run in Inference Mode (predict on new images)
