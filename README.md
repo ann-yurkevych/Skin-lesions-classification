@@ -13,8 +13,8 @@ To set up the environment:
 
 ```bash
 pip install -r requirements.txt
-
 ```markdown
+
 ## How to Run the Project
 
 ### Run in Inference Mode (predict on new images)
