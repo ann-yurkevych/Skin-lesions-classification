@@ -1,5 +1,6 @@
 import numpy as np
 from skimage import color, morphology
+from skimage.filters import threshold_otsu
 
 ''' measures how "compact" the shape is (i.e., how tightly packed its area is relative to its perimeter)'''
 
@@ -16,6 +17,16 @@ def get_compactness(image):
     mask_eroded = morphology.binary_erosion(mask, struct_el)
     '''Subtracts the eroded mask from the original to get just the edges.
         Sums those edge pixels to get an estimate of the perimeter.'''
-    perimeter = np.sum(mask - mask_eroded)
+    gray = color.rgb2gray(mask)
+    try:
+        threshold = threshold_otsu(gray)    #binarizing the grayscale image using Otsu's method
+        mask = gray > threshold
+    except ValueError:
+        mask = gray > 30
+    area = np.sum(mask)
+
+    struct_el = morphology.disk(3)
+    mask_eroded = morphology.binary_erosion(mask, struct_el)
+    perimeter = np.sum(np.logical_xor(mask, mask_eroded))
 
     return perimeter**2 / (4 * np.pi * area)

@@ -18,11 +18,11 @@ import os
 sys.path.append(os.path.abspath(__file__))
 
 class LogisticClassifier: 
-    def __init__(self, threshold: float = 0.5):
+    def __init__(self, threshold: float = 0.5, C: float=1.0):
         """
         Initialize the classifier with a decision threshold.
         """
-        self.model = LogisticRegression()  # scikit-learn's logistic regression
+        self.model = LogisticRegression(C=C)  # scikit-learn's logistic regression
         self.threshold = threshold   # custom threshold for classifying probabilities
         self.trained = False # flag to check if model is trained
 
