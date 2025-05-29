@@ -11,7 +11,7 @@ from sklearn.metrics import (
     brier_score_loss, balanced_accuracy_score
 )
 
-from util.evaluation_classifier import ModelEvaluator
+from util.model_evaluator import ModelEvaluator
 
 import sys
 import os

@@ -22,8 +22,8 @@ from util.measure_irregular_pigmentation import measure_irregular_pigmentation
 # =======================================
 TRAIN_MODE = False # Set to False for inference(test)
 FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate','Pigment_network','Irregular_pigmentation']
-MODEL_PATH = "trained_model_extended.pkl"
-SCALER_PATH = "trained_scaler_extended.pkl"
+MODEL_PATH = "Trained/trained_model_extended.pkl"
+SCALER_PATH = "Trained/trained_scaler_extended.pkl"
 INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
 FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_extended_new.csv"
 

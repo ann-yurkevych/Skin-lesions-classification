@@ -16,10 +16,10 @@ from util.mean_assimetry import mean_asymmetry
 # =======================================
 # 2. Here is our configurations, these we will use for our testing and or our training
 # =======================================
-TRAIN_MODE = False # Set to False for inference(test)
+TRAIN_MODE = True # Set to False for inference(test)
 FEATURE_COLS = ['Compactness', 'Mean_Assymetry', 'Multicolor_rate']
-MODEL_PATH = "trained_model.pkl"
-SCALER_PATH = "trained_scaler.pkl"
+MODEL_PATH = "Trained/trained_model_baseline.pkl"
+SCALER_PATH = "Trained/trained_scaler_baseline.pkl"
 INPUT_FOLDER = r"C:\Users\maleneck\OneDrive - ITU\Semester 2\PDS\Test_img_for_slay"
 FEATURE_DF_PATH =r"C:\Users\maleneck\OneDrive - ITU\Documents\GitHub\2025-FYP-groupX-ray-Tetra\result\result_baseline_new.csv"
 
@@ -93,5 +93,5 @@ else:
     # Predict
     y_pred = model.predict(test_features_scaled)
     df['Prediction'] = y_pred
-    df.to_csv("inference_output.csv", index=False)
+    df.to_csv("inference_output_baseline.csv", index=False)
     print("Predictions saved to inference_output.csv")
