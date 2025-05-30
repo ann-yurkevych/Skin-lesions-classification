@@ -33,9 +33,13 @@ run the code through the venv.
 
 3. Open `main.py` and set:
 
-python
+python for testing
 TRAIN_MODE = False
 INPUT_FOLDER = "path_to_your_image_folder"
+
+python for training
+TRAIN_MODE = True
+FEATURE_DF_PATH ="path to result_extended_final.csv" or baseline if that's the one you want to test. 
 
 ### Authors
 
@@ -51,6 +55,8 @@ Group name: `2025-FYP-groupX-ray-Tetra`
 
 Below is the required file hierarchy for this project:
 
+!The trained folder, though not a part of the given strucute template, makes it possible for us to hand in a pre trained model
+you can merly test on. If you want to train it as well, that is possible!
 ```text
 2025-FYP-GROUPX-RAY-TETRA/
 ├── result/
