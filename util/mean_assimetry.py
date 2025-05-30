@@ -51,6 +51,9 @@ def rotation_asymmetry(mask, n: int):
 #calculate mean assymetry
 
 def mean_asymmetry(image, rotations=30):
+    # Ensure the input is BGR (OpenCV-style)
+    if image.shape[2] == 3:  # RGB → BGR
+        image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)  #convert RGB image into grayscale 
 
     try:

@@ -3,6 +3,10 @@ import cv2
 from scipy.stats import entropy
 
 def get_multicolor_rate(image):
+    image_np = np.array(image)
+    if image_np.ndim != 3 or image_np.shape[2] != 3:
+        raise ValueError(f"Expected RGB image, got shape {image_np.shape}")
+
     # Convert to Lab
     lab = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2LAB)
     a = lab[:, :, 1] #extracting red-green color channels
