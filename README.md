@@ -12,7 +12,13 @@ This repository contains our final submission for the course *Projects in Data S
 To set up the environment:
 
 ```bash
-pip install -r requirements.txt
+In terminal make the venv 
+python -m venv venv
+Then in cmd make sure your venv is active
+Then you can copy the path to requirements.txt and run below in cmd
+pip install -r "path to requirements.txt"
+Check that all the libaries are in lib of the venv
+run the code through the venv.
 
 ```markdown
 ## How to Run the Project
@@ -46,11 +52,16 @@ Group name: `2025-FYP-groupX-ray-Tetra`
 Below is the required file hierarchy for this project:
 
 ```text
-2025-FYP/
-├── data/                        # unzip the dataset and put it here (remove in your hand-in)
-│   ├── img_001.jpg
-│   ├── ...
-│   └── img_XXX.jpg
+2025-FYP-GROUPX-RAY-TETRA/
+├── result/
+│   ├── result_baseline.csv     # Results on the baseline setup
+│   ├── result_extended.csv     # Results on the extended setup
+│   └── report.pdf              # Final written report (PDF)
+├── Trained/
+│   ├── trained_model_baseline.pkl   # make sure that our main_baseline.py can run test, since it's pre trained
+│   ├── trained_model_extended.pkl   # make sure that our main_extended.py can run test, since it's pre trained
+│   ├── trained_scaler_baseline.pkl   # make sure that our main_baseline.py can run test, since it's pre trained
+│   └── trained_scaler_extended.pkl   # make sure that our main_extended.py can run test, since it's pre trained
 │
 ├── util/                        # Utility scripts
 │   ├── __init__.py
@@ -61,17 +72,12 @@ Below is the required file hierarchy for this project:
 │   ├── feature_C.py            # Code for feature C extraction
 │   └── classifier.py           # Code for training, validating, and testing the classifier
 │
-├── result/
-│   ├── result_baseline.csv     # Results on the baseline setup
-│   ├── result_extended.csv     # Results on the extended setup
-│   └── report.pdf              # Final written report (PDF)
-│
-├── main_demo.py                # Demo script (reference only, remove in hand-in)
+├── .gitignore                  # mainly for our venv to not be uploaded to github repo
 ├── main_baseline.py            # Baseline setup script
 ├── main_extended.py            # Extended setup script
 ├── dataset.csv                 # All image file names, labels, and selected features
-├── requirements.txt            # Python dependencies used in the project
-└── README.md                   # This file
+├── README.md                   # This file
+└── requirements.txt            # Python dependencies used in the project
 ---
 
 
